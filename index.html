@@ -1,0 +1,93 @@
+<!-- صفحة البحث عن السيارة مثل بيمة -->
+<div id="lookup" class="page show">
+<div class="card">
+<h2>🔍 ابحث عن سيارتك - مثل بيمة</h2>
+<p>اكتب رقم اللوحة ورقم الليسن، وبتطلع بيانات سيارتك فوراً</p>
+
+<input id="plateNum" placeholder="رقم اللوحة - مثال: 12345" type="number">
+<input id="licNum" placeholder="رقم الليسن / البطاقة - مثال: 12345678" type="number">
+<button class="btn" style="width:100%" onclick="searchCar()">بحث عن السيارة 🔍</button>
+<p id="searchMsg" style="margin-top:10px;color:#e00;font-weight:bold"></p>
+
+<!-- نتيجة البحث -->
+<div id="carResult" style="display:none;background:#f0f8ff;padding:16px;border-radius:14px;margin-top:14px;border:2px solid #0a5bd3">
+<h3 style="color:#0a5bd3">✅ تم العثور على السيارة</h3>
+<table style="width:100%;line-height:2.2;margin-top:8px">
+<tr><td><b>رقم اللوحة:</b></td><td id="rPlate"></td></tr>
+<tr><td><b>نوع السيارة:</b></td><td id="rMake"></td></tr>
+<tr><td><b>الموديل:</b></td><td id="rModel"></td></tr>
+<tr><td><b>سنة الصنع:</b></td><td id="rYear"></td></tr>
+<tr><td><b>اللون:</b></td><td id="rColor"></td></tr>
+<tr><td><b>رقم الشاصي:</b></td><td id="rChassis"></td></tr>
+<tr><td><b>اسم المالك:</b></td><td id="rOwner"></td></tr>
+<tr><td><b>تاريخ انتهاء الملكية:</b></td><td id="rExpiry"></td></tr>
+</table>
+
+<div style="background:#fffdf0;padding:12px;border-radius:12px;margin-top:10px;border:1px solid #ffcc00">
+<b>💰 سعر التأمين المقترح:</b><br>
+<label style="display:block;margin:8px 0"><input type="radio" name="pkg" value="39" checked onchange="updatePrice()"> طرف ثالث - عمان فقط - <b>39 ريال عماني</b></label>
+<label style="display:block;margin:8px 0"><input type="radio" name="pkg" value="45" onchange="updatePrice()"> طرف ثالث - عمان + الإمارات - <b>45 ريال عماني</b></label>
+<label style="display:block;margin:8px 0"><input type="radio" name="pkg" value="0" onchange="updatePrice()"> تأمين شامل - <b>تواصل واتساب</b></label>
+<p style="font-size:20px;font-weight:900">المبلغ: <span id="finalPrice" style="color:#0a5bd3">39 ريال عماني</span></p>
+</div>
+
+<button class="btn" style="width:100%;background:#25D366;color:#fff" onclick="goPay()">متابعة للدفع ➜</button>
+<button class="btn" style="width:100%;background:#0a5bd3;color:#fff;margin-top:8px" onclick="sendCarWhatsApp()">أرسل بيانات سيارتي واتساب</button>
+</div>
+</div>
+</div>
+
+<script>
+// قاعدة بيانات تجريبية - هون بتنحط بيانات الزبائن الحقيقية
+// لما الزبون يبعتلك أوراقه أول مرة، انت بتضيفه هون
+let carsDB = {
+  "12345": { lic: "12345678", make: "تويوتا", model: "لاند كروزر", year: "2022", color: "أبيض", chassis: "JTM123456789", owner: "أحمد بن محمد", expiry: "2026-12-01" },
+  "54321": { lic: "87654321", make: "نيسان", model: "باترول", year: "2021", color: "أسود", chassis: "JN123456789", owner: "خالد بن سعيد", expiry: "2026-11-15" },
+  "99999": { lic: "11111111", make: "لكزس", model: "LX 600", year: "2023", color: "فضي", chassis: "LX123456789", owner: "محمد بن علي", expiry: "2027-01-20" }
+};
+
+let currentCar = null;
+
+function searchCar(){
+  let plate = document.getElementById('plateNum').value.trim();
+  let lic = document.getElementById('licNum').value.trim();
+  let msg = document.getElementById('searchMsg');
+  if(!plate || !lic){ msg.innerText='اكتب رقم اللوحة ورقم الليسن'; return; }
+
+  let car = carsDB[plate];
+  if(car && car.lic === lic){
+    currentCar = car;
+    document.getElementById('rPlate').innerText = plate;
+    document.getElementById('rMake').innerText = car.make;
+    document.getElementById('rModel').innerText = car.model;
+    document.getElementById('rYear').innerText = car.year;
+    document.getElementById('rColor').innerText = car.color;
+    document.getElementById('rChassis').innerText = car.chassis;
+    document.getElementById('rOwner').innerText = car.owner;
+    document.getElementById('rExpiry').innerText = car.expiry;
+    document.getElementById('carResult').style.display='block';
+    msg.innerText='';
+    document.getElementById('carResult').scrollIntoView({behavior:'smooth'});
+  } else {
+    // إذا مو موجود - نرسله واتساب للتحقق اليدوي مثل ما بيعملوا كل شركات التأمين
+    document.getElementById('carResult').style.display='none';
+    msg.innerHTML='السيارة مو موجودة في النظام التجريبي.<br>اضغط هنا للتحقق واتساب 👇<br><a href="https://wa.me/96871932335?text='+encodeURIComponent('مرحبا، أريد التحقق من سيارتي - رقم اللوحة: '+plate+' - رقم الليسن: '+lic)+'" style="color:#25D366">تحقق واتساب 71932335</a>';
+  }
+}
+
+function updatePrice(){
+  let v = document.querySelector('input[name="pkg"]:checked').value;
+  document.getElementById('finalPrice').innerText = v=='0' ? 'تواصل واتساب' : v+' ريال عماني';
+}
+function goPay(){
+  // يروح لصفحة الدفع
+  show('pay', document.querySelector('nav a[onclick*=\"pay\"]'));
+}
+function sendCarWhatsApp(){
+  if(!currentCar) return;
+  let plate = document.getElementById('plateNum').value;
+  let pkg = document.querySelector('input[name="pkg"]:checked').value;
+  let t = `طلب تأمين جديد ✅%0Aالاسم: ${currentCar.owner}%0Aرقم اللوحة: ${plate}%0Aالسيارة: ${currentCar.make} ${currentCar.model} ${currentCar.year}%0Aاللون: ${currentCar.color}%0Aالباقة: ${pkg=='0'?'شامل - تواصل واتساب':pkg+' ريال عماني'}`;
+  window.open('https://wa.me/96871932335?text='+t,'_blank');
+}
+    </script>
